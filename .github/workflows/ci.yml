@@ -1,0 +1,42 @@
+name: Continuous Integration
+on:
+  workflow_call:
+  push:
+  pull_request:
+  merge_group:
+
+env:
+    SINGLE_INCLUDE_PATH: ${{ github.workspace }}/single_include/jsonh_cpp_amalgamated.hpp
+
+jobs:
+  compile-linux-gcc:
+    name: Compile for Linux with G++
+    strategy:
+      fail-fast: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile
+        run: g++ -c ${{ env.SINGLE_INCLUDE_PATH }} -std=c++23
+
+  compile-macos-gcc:
+    name: Compile for macOS with Clang++
+    strategy:
+      fail-fast: false
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile
+        run: clang++ -c ${{ env.SINGLE_INCLUDE_PATH }} -std=c++23
+
+  compile-windows-msvc:
+    name: Compile for Windows with MSVC
+    strategy:
+      fail-fast: false
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rzlamrr/msvc-dev-cmd@v2
+      - name: Compile
+        shell: cmd
+        run: cl /c ${{ env.SINGLE_INCLUDE_PATH }} /std:c++23
