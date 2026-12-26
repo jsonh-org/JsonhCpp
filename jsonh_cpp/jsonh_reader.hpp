@@ -1786,29 +1786,38 @@ private:
 
         for (char character : string) {
             switch (character) {
-                case '"':
+                case '"': {
                     result += "\\\"";
                     break;
-                case '\\':
+                }
+                case '\\': {
                     result += "\\\\";
                     break;
-                case '\b':
+                }
+                case '\b': {
                     result += "\\b";
                     break;
-                case '\f':
+                }
+                case '\f': {
                     result += "\\f";
                     break;
-                case '\n':
+                }
+                case '\n': {
                     result += "\\n";
                     break;
-                case '\r':
+                }
+                case '\r': {
                     result += "\\r";
                     break;
-                case '\t':
+                }
+                case '\t': {
                     result += "\\t";
                     break;
-                default:
+                }
+                default: {
                     result += character;
+                    break;
+                }
             }
         }
 
