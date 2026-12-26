@@ -19,11 +19,11 @@ jobs:
       - name: Compile
         run: g++ -c ${{ env.SINGLE_INCLUDE_PATH }} -std=c++23
 
-  compile-macos-clang:
-    name: Compile for macOS with Clang++
+  compile-linux-clang:
+    name: Compile for Linux with Clang++
     strategy:
       fail-fast: false
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Compile
