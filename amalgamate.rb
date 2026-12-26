@@ -8,10 +8,16 @@ INPUT_PATH = "jsonh_cpp/jsonh_cpp.hpp"
 OUTPUT_PATH = "single_include/jsonh_cpp_amalgamated.hpp"
 
 # Amalgamate source to single file
-system("#{AMALGAMATE_PATH} \"#{INPUT_PATH}\" \"#{OUTPUT_PATH}\"")
+system(AMALGAMATE_PATH,
+    INPUT_PATH,
+    OUTPUT_PATH,
+)
 
-# Prepend header
-File.write(OUTPUT_PATH, HEADER + "\n\n" + File.read(OUTPUT_PATH))
+# Prepend header & replace line endings with LF
+File.binwrite(
+    OUTPUT_PATH,
+    HEADER + "\n\n" + File.binread(OUTPUT_PATH).gsub(/\r\n?/, "\n")
+)
 
 puts("All done!")
 gets()
