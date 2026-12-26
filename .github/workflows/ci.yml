@@ -19,7 +19,7 @@ jobs:
       - name: Compile
         run: g++ -c ${{ env.SINGLE_INCLUDE_PATH }} -std=c++23
 
-  compile-macos-gcc:
+  compile-macos-clang:
     name: Compile for macOS with Clang++
     strategy:
       fail-fast: false
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Compile
-        run: clang++ -c ${{ env.SINGLE_INCLUDE_PATH }} -std=c++23
+        run: clang++ -c ${{ env.SINGLE_INCLUDE_PATH }} -stdlib=libstdc++ -std=c++23
 
   compile-windows-msvc:
     name: Compile for Windows with MSVC
