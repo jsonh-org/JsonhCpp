@@ -1,5 +1,5 @@
 // JsonhCpp (JSON for Humans)
-// Version: 12.2
+// Version: 12.3
 // Link: https://github.com/jsonh-org/JsonhCpp
 // License: MIT
 
@@ -11,33 +11,32 @@
 #ifndef JSONH_CPP_JSONH_READER_H
 #define JSONH_CPP_JSONH_READER_H
 
-#include <string>
-#include <sstream>
-#include <vector>
-#include <set>
-#include <stack>
-#include <optional>
 #include <algorithm>
+#include <cstdint>
+#include <expected>
+#include <generator>
 #include <ios>
 #include <istream>
 #include <memory>
+#include <optional>
+#include <sstream>
+#include <stack>
 #include <string_view>
+#include <string>
 #include <utility>
-#include <cstdint>
-#include <generator>
-#include <expected>
+#include <vector>
 
 /*** Start of inlined file: json_element.hpp ***/
 #ifndef JSONH_CPP_JSON_ELEMENT_H
 #define JSONH_CPP_JSON_ELEMENT_H
 
 #include <cstdint>
-#include <vector>
 #include <map>
-#include <variant>
 #include <string>
-#include <utility>
 #include <type_traits>
+#include <utility>
+#include <variant>
+#include <vector>
 
 namespace jsonh_cpp {
 
@@ -634,12 +633,12 @@ struct jsonh_reader_options {
 #ifndef JSONH_CPP_JSONH_NUMBER_PARSER_H
 #define JSONH_CPP_JSONH_NUMBER_PARSER_H
 
-#include <string>
-#include <string_view>
-#include <cmath>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <expected>
+#include <string_view>
+#include <string>
 
 namespace jsonh_cpp {
 
@@ -854,16 +853,16 @@ private:
 #ifndef JSONH_CPP_UTF8_READER_H
 #define JSONH_CPP_UTF8_READER_H
 
-#include <istream>
-#include <sstream>
-#include <optional>
-#include <set>
+#include <algorithm>
 #include <cstdint>
 #include <ios>
+#include <istream>
 #include <memory>
+#include <optional>
+#include <set>
+#include <sstream>
 #include <string>
 #include <utility>
-#include <algorithm>
 
 namespace jsonh_cpp {
 
@@ -1645,27 +1644,81 @@ private:
     /**
     * @brief Runes that cannot be used unescaped in quoteless strings.
     **/
-    const std::set<std::string>& reserved_runes() { return options.supports_version(jsonh_version::v2) ? reserved_runes_v2 : reserved_runes_v1; }
+    bool reserved_runes_contains(std::string_view value) const {
+        return options.supports_version(jsonh_version::v2) ? reserved_runes_v2_contains(value) : reserved_runes_v1_contains(value);
+    }
     /**
     * @brief Runes that cannot be used unescaped in quoteless strings in JSONH V1.
     **/
-    const std::set<std::string> reserved_runes_v1 = { "\\", ",", ":", "[", "]", "{", "}", "/", "#", "\"", "'" };
+    static bool reserved_runes_v1_contains(std::string_view value) {
+        return value == "\\"
+            || value ==  ","
+            || value ==  ":"
+            || value ==  "["
+            || value ==  "]"
+            || value ==  "{"
+            || value ==  "}"
+            || value ==  "/"
+            || value ==  "#"
+            || value ==  "\""
+            || value ==  "'";
+    }
     /**
     * @brief Runes that cannot be used unescaped in quoteless strings in JSONH V2.
     **/
-    const std::set<std::string> reserved_runes_v2 = { "\\", ",", ":", "[", "]", "{", "}", "/", "#", "\"", "'", "@" };
+    static bool reserved_runes_v2_contains(std::string_view value) {
+        return value == "\\"
+            || value == ","
+            || value == ":"
+            || value == "["
+            || value == "]"
+            || value == "{"
+            || value == "}"
+            || value == "/"
+            || value == "#"
+            || value == "\""
+            || value == "'"
+            || value == "@";
+    }
     /**
     * @brief Runes that are considered newlines.
     **/
-    const std::set<std::string> newline_runes = { "\n", "\r", "\u2028", "\u2029" };
+    static bool newline_runes_contains(std::string_view value) {
+        return value == "\n"
+            || value == "\r"
+            || value == "\u2028"
+            || value == "\u2029";
+    }
     /**
     * @brief Runes that are considered whitespace.
     **/
-    const std::set<std::string> whitespace_runes = {
-        "\u0020", "\u00A0", "\u1680", "\u2000", "\u2001", "\u2002", "\u2003", "\u2004", "\u2005",
-        "\u2006", "\u2007", "\u2008", "\u2009", "\u200A", "\u202F", "\u205F", "\u3000", "\u2028",
-        "\u2029", "\u0009", "\u000A", "\u000B", "\u000C", "\u000D", "\u0085",
-    };
+    static bool whitespace_runes_contains(std::string_view value) {
+        return value == "\u0020"
+            || value == "\u00A0"
+            || value == "\u1680"
+            || value == "\u2000"
+            || value == "\u2001"
+            || value == "\u2002"
+            || value == "\u2003"
+            || value == "\u2004"
+            || value == "\u2005"
+            || value == "\u2006"
+            || value == "\u2007"
+            || value == "\u2008"
+            || value == "\u2009"
+            || value == "\u200A"
+            || value == "\u202F"
+            || value == "\u205F"
+            || value == "\u3000"
+            || value == "\u2028"
+            || value == "\u2029"
+            || value == "\u0009"
+            || value == "\u000A"
+            || value == "\u000B"
+            || value == "\u000C"
+            || value == "\u000D"
+            || value == "\u0085";
+    }
 
     std::generator<std::expected<jsonh_token, std::string>> read_object() noexcept {
         // Opening brace
@@ -1988,7 +2041,7 @@ private:
 
             // Ensure string immediately follows verbatim symbol
             std::optional<std::string> next = peek();
-            if (!next || next.value() == "#" || next.value() == "/" || whitespace_runes.contains(next.value())) {
+            if (!next || next.value() == "#" || next.value() == "/" || whitespace_runes_contains(next.value())) {
                 return std::unexpected("Expected string to immediately follow verbatim symbol");
             }
         }
@@ -2075,7 +2128,7 @@ private:
                 std::string next = string_builder_chars[index];
 
                 // Newline
-                if (newline_runes.contains(next)) {
+                if (newline_runes_contains(next)) {
                     // Join CR LF
                     if (next == "\r" && index + 1 < string_builder_chars.size() && string_builder_chars[index + 1] == "\n") {
                         index++;
@@ -2086,7 +2139,7 @@ private:
                     break;
                 }
                 // Non-whitespace
-                else if (!whitespace_runes.contains(next)) {
+                else if (!whitespace_runes_contains(next)) {
                     break;
                 }
             }
@@ -2101,7 +2154,7 @@ private:
                     std::string next = string_builder_chars[index];
 
                     // Newline
-                    if (newline_runes.contains(next)) {
+                    if (newline_runes_contains(next)) {
                         has_trailing_newline_whitespace = true;
                         last_newline_index = index;
                         trailing_whitespace_counter = 0;
@@ -2112,7 +2165,7 @@ private:
                         }
                     }
                     // Whitespace
-                    else if (whitespace_runes.contains(next)) {
+                    else if (whitespace_runes_contains(next)) {
                         trailing_whitespace_counter++;
                     }
                     // Non-whitespace
@@ -2139,12 +2192,12 @@ private:
                             std::string next = string_builder_chars[index];
 
                             // Newline
-                            if (newline_runes.contains(next)) {
+                            if (newline_runes_contains(next)) {
                                 is_line_leading_whitespace = true;
                                 line_leading_whitespace_counter = 0;
                             }
                             // Whitespace
-                            else if (whitespace_runes.contains(next)) {
+                            else if (whitespace_runes_contains(next)) {
                                 if (is_line_leading_whitespace) {
                                     // Increment line-leading whitespace
                                     line_leading_whitespace_counter++;
@@ -2213,11 +2266,11 @@ private:
                 is_named_literal_possible = false;
             }
             // End on reserved character
-            else if (reserved_runes().contains(next.value())) {
+            else if (reserved_runes_contains(next.value())) {
                 break;
             }
             // End on newline
-            else if (newline_runes.contains(next.value())) {
+            else if (newline_runes_contains(next.value())) {
                 break;
             }
             // Literal character
@@ -2239,7 +2292,7 @@ private:
             std::optional<std::string> next = string_builder_reader.read();
 
             // Non-whitespace
-            if (!next || !whitespace_runes.contains(next.value())) {
+            if (!next || !whitespace_runes_contains(next.value())) {
                 string_builder.erase(0, (size_t)original_position);
                 break;
             }
@@ -2252,7 +2305,7 @@ private:
             std::optional<std::string> last = string_builder_reader2.read_reverse();
 
             // Non-whitespace
-            if (!last || !whitespace_runes.contains(last.value())) {
+            if (!last || !whitespace_runes_contains(last.value())) {
                 string_builder.erase((size_t)original_position);
                 break;
             }
@@ -2283,13 +2336,13 @@ private:
             }
 
             // Newline
-            if (newline_runes.contains(next.value())) {
+            if (newline_runes_contains(next.value())) {
                 // Quoteless strings cannot contain unescaped newlines
                 return false;
             }
 
             // End of whitespace
-            if (!whitespace_runes.contains(next.value())) {
+            if (!whitespace_runes_contains(next.value())) {
                 break;
             }
 
@@ -2300,7 +2353,7 @@ private:
 
         // Found quoteless string if found backslash or non-reserved char
         std::optional<std::string> next_char = peek();
-        return next_char && (next_char.value() == "\\" || !reserved_runes().contains(next_char.value()));
+        return next_char && (next_char.value() == "\\" || !reserved_runes_contains(next_char.value()));
     }
     std::expected<jsonh_token, std::string> read_number(std::string& number_builder) noexcept {
         // Read sign
@@ -2610,7 +2663,7 @@ private:
             }
             else {
                 // End of line comment
-                if (!next || newline_runes.contains(next.value())) {
+                if (!next || newline_runes_contains(next.value())) {
                     return jsonh_token(json_token_type::comment, comment_builder);
                 }
             }
@@ -2628,7 +2681,7 @@ private:
             }
 
             // Whitespace
-            if (whitespace_runes.contains(next.value())) {
+            if (whitespace_runes_contains(next.value())) {
                 read();
             }
             // End of whitespace
@@ -2731,7 +2784,7 @@ private:
             return read_hex_escape_sequence<8>(high_surrogate);
         }
         // Escaped newline
-        else if (newline_runes.contains(escape_char.value())) {
+        else if (newline_runes_contains(escape_char.value())) {
             // Join CR LF
             if (escape_char == "\r") {
                 read_one("\n");
@@ -2850,29 +2903,38 @@ private:
 
         for (char character : string) {
             switch (character) {
-                case '"':
+                case '"': {
                     result += "\\\"";
                     break;
-                case '\\':
+                }
+                case '\\': {
                     result += "\\\\";
                     break;
-                case '\b':
+                }
+                case '\b': {
                     result += "\\b";
                     break;
-                case '\f':
+                }
+                case '\f': {
                     result += "\\f";
                     break;
-                case '\n':
+                }
+                case '\n': {
                     result += "\\n";
                     break;
-                case '\r':
+                }
+                case '\r': {
                     result += "\\r";
                     break;
-                case '\t':
+                }
+                case '\t': {
                     result += "\\t";
                     break;
-                default:
+                }
+                default: {
                     result += character;
+                    break;
+                }
             }
         }
 

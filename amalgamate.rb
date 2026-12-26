@@ -1,5 +1,5 @@
 HEADER = "// JsonhCpp (JSON for Humans)
-// Version: 12.2
+// Version: 12.3
 // Link: https://github.com/jsonh-org/JsonhCpp
 // License: MIT"
 
