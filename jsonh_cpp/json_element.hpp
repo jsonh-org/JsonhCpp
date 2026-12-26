@@ -2,12 +2,12 @@
 #define JSONH_CPP_JSON_ELEMENT_H
 
 #include <cstdint>
-#include <vector>
 #include <map>
-#include <variant>
 #include <string>
-#include <utility>
 #include <type_traits>
+#include <utility>
+#include <variant>
+#include <vector>
 
 namespace jsonh_cpp {
 

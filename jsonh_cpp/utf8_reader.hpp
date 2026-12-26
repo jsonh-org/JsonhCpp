@@ -1,16 +1,16 @@
 #ifndef JSONH_CPP_UTF8_READER_H
 #define JSONH_CPP_UTF8_READER_H
 
-#include <istream>
-#include <sstream>
-#include <optional>
-#include <set>
+#include <algorithm>
 #include <cstdint>
 #include <ios>
+#include <istream>
 #include <memory>
+#include <optional>
+#include <set>
+#include <sstream>
 #include <string>
 #include <utility>
-#include <algorithm>
 
 namespace jsonh_cpp {
 
